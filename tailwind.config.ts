@@ -1,5 +1,6 @@
 import type { Config } from "tailwindcss";
 import tailwindcssRadixColors from "tailwindcss-radix-colors";
+import tailwindcssAnimate from "tailwindcss-animate";
 
 export default {
   content: [
@@ -7,7 +8,7 @@ export default {
     "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
     "./src/app/**/*.{js,ts,jsx,tsx,mdx}",
   ],
-  plugins: [tailwindcssRadixColors, require("tailwindcss-animate")],
+  plugins: [tailwindcssRadixColors, tailwindcssAnimate],
   theme: {
     extend: {
       borderRadius: {
