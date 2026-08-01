@@ -1,5 +1,9 @@
 import localFont from "next/font/local";
-import { getLabelers, Labeler } from "../data/get-labelers";
+import {
+  getLabelers,
+  type LabelDefinition,
+  type Labeler,
+} from "../data/get-labelers";
 import { OpenInNewWindowIcon } from "@radix-ui/react-icons";
 import BlueSkyLogo from "../components/BlueSkyLogo";
 import { Tooltip, TooltipContent } from "../components/ui/tooltip";
@@ -42,14 +46,46 @@ function Pill({ children }: { children: React.ReactNode }) {
 
 function Labels({ labeler }: { labeler: Labeler }) {
   const [showAll, setShowAll] = useState(false);
+  const [allLabels, setAllLabels] = useState<LabelDefinition[] | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
 
-  if (!labeler.policies.labelValueDefinitions) {
+  if (labeler.labelCount === 0) {
     return null;
   }
 
-  const visibleLabels = showAll
-    ? labeler.policies.labelValueDefinitions
-    : labeler.policies.labelValueDefinitions.slice(0, 8);
+  // The page only ships the first few definitions, so the rest are fetched the
+  // first time a reader expands this card.
+  const hasHiddenLabels = labeler.labelCount > labeler.labels.length;
+  const visibleLabels = showAll && allLabels ? allLabels : labeler.labels;
+
+  async function handleToggle() {
+    if (showAll) {
+      setShowAll(false);
+      return;
+    }
+
+    if (!allLabels) {
+      setIsLoading(true);
+
+      try {
+        const response = await fetch(
+          `/api/labelers/${encodeURIComponent(labeler.creator.did)}/labels`
+        );
+
+        if (!response.ok) {
+          return;
+        }
+
+        setAllLabels(await response.json());
+      } catch {
+        return;
+      } finally {
+        setIsLoading(false);
+      }
+    }
+
+    setShowAll(true);
+  }
 
   return (
     <ul className="flex flex-wrap gap-2">
@@ -60,18 +96,24 @@ function Labels({ labeler }: { labeler: Labeler }) {
               <Pill>{label.identifier}</Pill>
             </TooltipTrigger>
             <TooltipContent>
-              <p>{label.locales[0].description}</p>
+              <p>{label.description}</p>
             </TooltipContent>
           </Tooltip>
         </li>
       ))}
-      <li>
-        <button type="button" onClick={() => setShowAll((showAll) => !showAll)}>
-          <div className="bg-mauve-action flex px-2 py-1 text-xs text-mauve-dim rounded-full self-start">
-            {showAll ? "Hide" : "Show All"}
-          </div>
-        </button>
-      </li>
+      {hasHiddenLabels && (
+        <li>
+          <button type="button" onClick={handleToggle} disabled={isLoading}>
+            <div className="bg-mauve-action flex px-2 py-1 text-xs text-mauve-dim rounded-full self-start">
+              {isLoading
+                ? "Loading…"
+                : showAll
+                  ? "Hide"
+                  : `Show all ${labeler.labelCount}`}
+            </div>
+          </button>
+        </li>
+      )}
     </ul>
   );
 }
@@ -136,7 +178,7 @@ const LabelerCard = memo(function LabelerCard({
                     {labeler.creator.displayName ||
                       `@${labeler.creator.handle}`}
                   </div>
-                  <Pill>{labeler.likeCount || 0}</Pill>
+                  <Pill>{labeler.likeCount}</Pill>
                 </div>
 
                 {labeler.creator.displayName && (
@@ -176,7 +218,6 @@ export default function Home({ labelers }: { labelers: Labeler[] }) {
   const year = new Date().getFullYear();
   const [search, setSearch] = useState("");
   const [visibleLabelers, setVisibleLabelers] = useState(labelers);
-  console.log("SET", visibleLabelers);
   const setVisibleLabelersDebounced = useMemo(
     () =>
       debounce((filter: string) => {
@@ -199,10 +240,10 @@ export default function Home({ labelers }: { labelers: Labeler[] }) {
                 })
                 .join(" ")
                 .includes(term) ||
-              labeler.policies.labelValueDefinitions?.some(
+              labeler.labels.some(
                 (d) =>
-                  d.locales[0].description.toLowerCase().includes(term) ||
-                  d.locales[0].name.toLowerCase().includes(term)
+                  d.description.toLowerCase().includes(term) ||
+                  d.name.toLowerCase().includes(term)
               )
           )
         );
