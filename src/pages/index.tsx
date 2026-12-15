@@ -1,3 +1,4 @@
+import Head from "next/head";
 import localFont from "next/font/local";
 import {
   getLabelers,
@@ -12,6 +13,12 @@ import { memo, useMemo, useState } from "react";
 import { Input } from "../components/ui/input";
 import debounce from "lodash.debounce";
 import GithubLogo from "../components/GithubLogo";
+
+const SITE_URL = "https://bluesky-labelers.io";
+const SITE_TITLE = "Bluesky Labelers";
+const SITE_DESCRIPTION =
+  "Browse and search every moderation labeler on Bluesky.";
+const OG_IMAGE = `${SITE_URL}/og.png`;
 
 const geistSans = localFont({
   src: "./fonts/GeistVF.woff",
@@ -260,6 +267,22 @@ export default function Home({ labelers }: { labelers: Labeler[] }) {
     <div
       className={`${geistSans.variable} ${geistMono.variable} flex flex-col gap-16 font-[family-name:var(--font-geist-sans)] min-h-screen`}
     >
+      <Head>
+        <title>{SITE_TITLE}</title>
+        <meta name="description" content={SITE_DESCRIPTION} />
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content={SITE_URL} />
+        <meta property="og:title" content={SITE_TITLE} />
+        <meta property="og:description" content={SITE_DESCRIPTION} />
+        <meta property="og:image" content={OG_IMAGE} />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta property="og:image:alt" content="Bluesky Labelers" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content={SITE_TITLE} />
+        <meta name="twitter:description" content={SITE_DESCRIPTION} />
+        <meta name="twitter:image" content={OG_IMAGE} />
+      </Head>
       <main className="px-8 sm:p-20 pb-20 flex flex-col row-start-2 items-center sm:items-start flex-1">
         <div className="flex gap-5 py-10">
           <BlueSkyLogo />
