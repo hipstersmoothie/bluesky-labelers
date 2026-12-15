@@ -14,7 +14,7 @@ import { Input } from "../components/ui/input";
 import debounce from "lodash.debounce";
 import GithubLogo from "../components/GithubLogo";
 
-const SITE_URL = "https://bluesky-labelers.io";
+const SITE_URL = "https://www.bluesky-labelers.io";
 const SITE_TITLE = "Bluesky Labelers";
 const SITE_DESCRIPTION =
   "Browse and search every moderation labeler on Bluesky.";
